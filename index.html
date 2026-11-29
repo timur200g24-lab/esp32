@@ -3,101 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ESP32 Dashboard</title>
+<title>ESP32</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#0b0e14;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;padding:16px;max-width:480px;margin:0 auto}
-  .card{background:#151a24;border:1px solid #263042;border-radius:14px;padding:16px;margin-bottom:12px}
-  .time{font-size:2.8rem;font-weight:700;letter-spacing:1px;color:#38bdf8;line-height:1.1}
-  .date{color:#94a3b8;font-size:.95rem;margin-top:4px;text-transform:capitalize}
-  .row{display:flex;justify-content:space-between;align-items:center}
-  .temp{font-size:2.2rem;font-weight:700}
-  .desc{color:#94a3b8;font-size:.9rem}
-  h3{font-size:.9rem;color:#94a3b8;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
-  .todo-form{display:flex;gap:8px;margin-bottom:10px}
-  input{flex:1;background:#0b0e14;border:1px solid #263042;color:#fff;padding:10px;border-radius:8px;font-size:.95rem;outline:none}
-  button{background:#38bdf8;color:#0b0e14;border:none;padding:0 14px;border-radius:8px;font-weight:700;cursor:pointer}
-  ul{list-style:none}
-  li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1e2533;font-size:.95rem}
-  li:last-child{border:none}
-  .del{background:none;color:#f87171;font-size:1.1rem;padding:0 6px}
-  .status{font-size:.75rem;color:#64748b;text-align:center;margin-top:8px}
+  body{background:#000;color:#0f0;font-family:monospace;padding:12px;margin:0}
+  .t{font-size:2.4rem;font-weight:bold}
+  .d{color:#888;margin-bottom:14px}
+  input{background:#111;border:1px solid #333;color:#fff;padding:8px;width:75%}
+  button{background:#0f0;color:#000;border:none;padding:8px 12px;font-weight:bold}
+  li{padding:6px 0;border-bottom:1px solid #222;display:flex;justify-content:space-between}
 </style>
 </head>
 <body>
-
-<div class="card">
-  <div class="time" id="t">00:00:00</div>
-  <div class="date" id="d">Загрузка...</div>
+<div class="t" id="t">00:00:00</div>
+<div class="d" id="d">---</div>
+<div>
+  <input id="i" placeholder="Заметка...">
+  <button onclick="a()">+</button>
 </div>
-
-<div class="card">
-  <h3>Погода</h3>
-  <div class="row">
-    <div>
-      <div class="temp" id="temp">--°C</div>
-      <div class="desc" id="wdesc">Определяем город...</div>
-    </div>
-    <div style="text-align:right">
-      <div id="wind" class="desc">Ветер: -- м/с</div>
-      <button onclick="getW()" style="margin-top:6px;padding:4px 10px;font-size:.8rem">Обновить</button>
-    </div>
-  </div>
-</div>
-
-<div class="card">
-  <h3>Быстрые заметки</h3>
-  <div class="todo-form">
-    <input id="inp" placeholder="Написать задачу или шпору..." maxlength="60">
-    <button onclick="add()">+</button>
-  </div>
-  <ul id="list"></ul>
-</div>
-
-<div class="status" id="st">ESP32 Lite UI • ~3.5 KB</div>
-
+<ul id="l"></ul>
 <script>
-const $=id=>document.getElementById(id);
-
-function tick(){
+const $=x=>document.getElementById(x);
+setInterval(()=>{
   const n=new Date();
-  $('t').textContent=n.toLocaleTimeString('ru-RU');
-  $('d').textContent=n.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
-}
-setInterval(tick,1000);tick();
-
-const wCodes={0:'Ясно ☀️',1:'Почти ясно 🌤',2:'Переменная облачность ⛅',3:'Пасмурно ☁️',45:'Туман 🌫',51:'Морось 🌦',61:'Дождь 🌧',71:'Снег ❄️',95:'Гроза ⛈'};
-
-async function getW(){
-  $('wdesc').textContent='Загрузка...';
-  try{
-    // Координаты по умолчанию: Москва (55.75, 37.61). Можно заменить на свои!
-    let lat=55.75,lon=37.61,city='Москва';
-    const r=await fetch(`https://open-meteo.com{lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&wind_speed_unit=ms`);
-    const j=await r.json();
-    const c=j.current;
-    $('temp').textContent=Math.round(c.temperature_2m)+'°C';
-    $('wdesc').textContent=city+' • '+(wCodes[c.weather_code]||'Осадки');
-    $('wind').textContent='Ветер: '+Math.round(c.wind_speed_10m)+' м/с';
-  }catch(e){
-    $('wdesc').textContent='Нет сети или блокировка API';
-  }
-}
-getW();
-
-let notes=JSON.parse(localStorage.getItem('esp_notes')||'["Проверить прошивку ESP32"]');
-function render(){
-  $('list').innerHTML=notes.map((x,i)=>`<li><span>${x}</span><button class="del" onclick="del(${i})">×</button></li>`).join('');
-  localStorage.setItem('esp_notes',JSON.stringify(notes));
-}
-function add(){
-  const v=$('inp').value.trim();
-  if(!v)return;
-  notes.unshift(v);$('inp').value='';render();
-}
-function del(i){notes.splice(i,1);render();}
-$('inp').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
-render();
+  $('t').textContent=n.toTimeString().slice(0,8);
+  $('d').textContent=n.toLocaleDateString('ru-RU');
+},1000);
+let s=JSON.parse(localStorage.getItem('n')||'[]');
+function r(){$('l').innerHTML=s.map((x,k)=>`<li>${x}<button onclick="s.splice(${k},1);r()">x</button></li>`).join('');localStorage.setItem('n',JSON.stringify(s))}
+function a(){if($('i').value){s.unshift($('i').value);$('i').value='';r()}}
+r();
 </script>
 </body>
 </html>
