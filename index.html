@@ -3,35 +3,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ESP32</title>
-<style>
-  body{background:#000;color:#0f0;font-family:monospace;padding:12px;margin:0}
-  .t{font-size:2.4rem;font-weight:bold}
-  .d{color:#888;margin-bottom:14px}
-  input{background:#111;border:1px solid #333;color:#fff;padding:8px;width:75%}
-  button{background:#0f0;color:#000;border:none;padding:8px 12px;font-weight:bold}
-  li{padding:6px 0;border-bottom:1px solid #222;display:flex;justify-content:space-between}
-</style>
+<title>ESP32 Lite</title>
 </head>
-<body>
-<div class="t" id="t">00:00:00</div>
-<div class="d" id="d">---</div>
-<div>
-  <input id="i" placeholder="Заметка...">
-  <button onclick="a()">+</button>
-</div>
-<ul id="l"></ul>
-<script>
-const $=x=>document.getElementById(x);
-setInterval(()=>{
-  const n=new Date();
-  $('t').textContent=n.toTimeString().slice(0,8);
-  $('d').textContent=n.toLocaleDateString('ru-RU');
-},1000);
-let s=JSON.parse(localStorage.getItem('n')||'[]');
-function r(){$('l').innerHTML=s.map((x,k)=>`<li>${x}<button onclick="s.splice(${k},1);r()">x</button></li>`).join('');localStorage.setItem('n',JSON.stringify(s))}
-function a(){if($('i').value){s.unshift($('i').value);$('i').value='';r()}}
-r();
-</script>
+<body bgcolor="#000000" text="#00ff00" link="#38bdf8" vlink="#38bdf8">
+
+<h2>BELLONTIS ESP32</h2>
+<hr>
+
+<h3>Чек-лист / Задачи</h3>
+<form>
+  <label><input type="checkbox"> Проверить связь ESP32</label><br>
+  <label><input type="checkbox"> Зарядить аккумулятор</label><br>
+  <label><input type="checkbox"> Задача 3</label><br><br>
+  <input type="text" placeholder="Поле для текста / заметки..." size="28">
+</form>
+
+<hr>
+
+<h3>Быстрые заметки / Шпора</h3>
+<textarea rows="5" cols="32" placeholder="Впиши сюда нужный текст..."></textarea>
+
+<hr>
+
+<h3>Справочник</h3>
+<table border="1" cellpadding="4" cellspacing="0">
+  <tr>
+    <th>Параметр</th>
+    <th>Значение</th>
+  </tr>
+  <tr>
+    <td>IP платы</td>
+    <td>192.168.4.1</td>
+  </tr>
+  <tr>
+    <td>Питание</td>
+    <td>3.3V / 5V</td>
+  </tr>
+  <tr>
+    <td>Формула</td>
+    <td>U = I * R</td>
+  </tr>
+</table>
+
+<hr>
+
+<h3>Лёгкие HTTP-ссылки</h3>
+<ul>
+  <li><a href="http://example.com">Example.com (тест сети)</a></li>
+  <li><a href="http://neverssl.com">NeverSSL (вход в Wi-Fi)</a></li>
+  <li><a href="http://wttr.in">Погода текстом (HTTP)</a></li>
+</ul>
+
 </body>
 </html>
